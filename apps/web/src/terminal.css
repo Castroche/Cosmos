@@ -1,0 +1,885 @@
+.cx {
+  --bg: #0b0f15;
+  --surface: #10161e;
+  --surface-2: #171f2a;
+  --chart-bg: #10161e;
+  --line: #2a3544;
+  --ops-divider: #25303c;
+  --accent: #70aaff;
+  --muted: #94a5ba;
+  --positive: #35d3a3;
+  --negative: #ff6978;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 680px;
+  background: var(--bg);
+  color: #e2e9f3;
+  font:
+    13px/1.45 'Inter Variable',
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: #354457 var(--surface);
+  scrollbar-width: thin;
+}
+.cx * {
+  scrollbar-width: thin;
+}
+.cx :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.cx :is(button, a) {
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.cx button {
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 9px;
+  font-weight: 500;
+}
+.cx button:hover:enabled {
+  background: #223043;
+  color: white;
+}
+.cx button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cx button:focus-visible,
+.cx a:focus-visible {
+  outline-offset: -2px;
+}
+.cx :is(button, a) svg:not(.cx-spark) {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+}
+.cx a,
+.cx .cx-link {
+  color: var(--accent);
+  display: inline-block;
+  font-size: 12px;
+  padding: 8px 0;
+}
+.cx a:hover {
+  color: white;
+}
+.cx .up {
+  color: var(--positive);
+}
+.cx .down {
+  color: var(--negative);
+}
+.cx .cx-head,
+.cx-strip,
+.cx-account,
+.cx footer,
+.cx-replay,
+.cx-alert {
+  background: var(--surface);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.cx .cx-head {
+  padding: 0 16px;
+  gap: 14px;
+  height: 53px;
+  white-space: nowrap;
+}
+.cx-head strong {
+  font-weight: 620;
+  font-size: 20px;
+  letter-spacing: 0.015em;
+  margin-right: 5px;
+}
+.cx-head nav {
+  display: flex;
+  align-self: stretch;
+  gap: 5px;
+  margin-right: auto;
+}
+.cx-head nav button {
+  padding: 0 clamp(8px, 0.9vw, 16px);
+  border-bottom: 2px solid transparent;
+}
+.cx-head nav [aria-current] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.cx-head time,
+.cx footer {
+  color: var(--muted);
+  font-size: 11px;
+}
+.cx .cx-mode {
+  color: var(--positive);
+  font-size: 12px;
+}
+.cx .cx-mode.replay {
+  color: #f6c472;
+}
+.cx .cx-mode::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 8px;
+}
+.cx-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.cx-strip > div,
+.cx .cx-strip > button {
+  display: block;
+  text-align: left;
+  white-space: nowrap;
+  min-width: 0;
+  padding: 11px 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cx-strip span,
+.cx-account > span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.cx-strip strong,
+.cx-account strong {
+  display: inline-block;
+  font-size: clamp(14px, 1.1vw, 19px);
+  font-weight: 560;
+  color: #e2e9f3;
+  margin-top: 2px;
+}
+.cx-strip em {
+  font: 11px var(--mono);
+  margin-left: 10px;
+}
+.cx .cx-strip button[aria-pressed='true'] {
+  background: #161f2b;
+}
+.cx .cx-strip button[aria-pressed='true'] span {
+  color: var(--accent);
+}
+.cx-alert,
+.cx-replay {
+  padding: 4px 16px;
+  background: #1c1c1e;
+  gap: 15px;
+  font-size: 11px;
+  color: #efc484;
+}
+.cx-replay b {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cx-replay button {
+  background: #332c21;
+  color: #ffd28c;
+  padding: 2px 8px;
+}
+.cx-dock {
+  min-height: 0;
+  flex: 1;
+}
+.cx .dockview-theme-dark {
+  --dv-background-color: var(--bg);
+  --dv-group-view-background-color: var(--surface);
+  --dv-tabs-and-actions-container-height: 32px;
+  --dv-tabs-and-actions-container-background-color: var(--surface);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--surface);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--surface);
+  --dv-activegroup-visiblepanel-tab-color: #b5c7dc;
+  --dv-inactivegroup-visiblepanel-tab-color: var(--muted);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--bg);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--bg);
+  --dv-tab-divider-color: transparent;
+  --dv-separator-border: var(--line);
+  --dv-active-sash-color: var(--accent);
+  --dv-tab-font-size: 11px;
+  --dv-drag-over-background-color: #70aaff26;
+}
+.cx .dv-tabs-and-actions-container {
+  border-bottom: 1px solid var(--line);
+}
+.cx .dv-default-tab {
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  cursor: grab;
+}
+.cx .dv-default-tab::before {
+  content: '⠿';
+  margin-right: 7px;
+  color: #53667d;
+}
+.cx-watch,
+.cx-ticket,
+.cx-ledger {
+  height: 100%;
+  overflow: auto;
+  background: var(--surface);
+}
+.cx-watch > .cx-row {
+  padding: 14px;
+}
+.cx .cx-watch > button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-block: 1px solid transparent;
+  border-bottom-color: var(--line);
+  gap: 8px;
+  color: inherit;
+}
+.cx-watch > button span {
+  text-align: right;
+  font: 13px var(--mono);
+}
+.cx-watch > button[aria-pressed='true'] {
+  background: var(--surface-2);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.cx :is(.cx-watch, .cx-grid, .cx-ticket) small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.cx small.up {
+  color: var(--positive);
+}
+.cx small.down {
+  color: var(--negative);
+}
+.cx-spark {
+  width: 100%;
+  height: 26px;
+  min-width: 0;
+  color: var(--muted);
+}
+.cx-spark.large {
+  height: 112px;
+  margin: 14px auto 6px;
+  display: block;
+}
+.cx-pad {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.cx h3 {
+  color: #bccde1;
+  font-weight: 560;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.cx-bar {
+  height: 4px;
+  margin: 12px 0 6px;
+  background: #566578;
+}
+.cx-bar i {
+  height: 100%;
+  display: block;
+  background: var(--positive);
+}
+.cx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  padding: 4px 0;
+  font-size: 11px;
+}
+.cx-row b {
+  font-weight: 500;
+  color: #dbe5f1;
+  font-family: var(--mono);
+  text-align: right;
+}
+.cx-row .cx-spark {
+  width: 25%;
+}
+.cx-chart {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  background: var(--surface);
+  container-type: inline-size;
+}
+.cx-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 4px;
+}
+.cx-price strong {
+  font-size: 26px;
+  font-weight: 560;
+  margin-right: 15px;
+}
+.cx-price > span {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+.cx-chart .chart-workbench,
+.cx-chart .chart-stage {
+  min-height: 0;
+  background: var(--surface);
+}
+.cx-chart .chart-stage {
+  grid-template-columns: 35px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.cx .chart-workbench:fullscreen {
+  min-height: 100vh;
+}
+.cx-chart :is(.chart-commandbar, .drawing-toolbar, .chart-canvas-shell) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.cx-chart .chart-commandbar {
+  min-height: 36px;
+  gap: 3px;
+}
+.cx-chart .chart-commandbar button {
+  font-size: 11px;
+  white-space: nowrap;
+  min-width: 0;
+  padding: 4px 6px;
+}
+.cx-chart .chart-commandbar .active,
+.cx-chart .drawing-toolbar .active {
+  color: var(--accent);
+  background: #203247;
+}
+.cx-chart .drawing-toolbar {
+  overflow-y: auto;
+  padding: 3px;
+  gap: 1px;
+}
+.cx-chart .drawing-toolbar button {
+  flex-shrink: 0;
+  padding: 4px;
+}
+.cx-chart .chart-watermark,
+.cx-chart .timeframe-label,
+.cx-chart .ohlc-strip {
+  display: none;
+}
+.cx-chart .icon-command {
+  margin-left: auto;
+}
+.cx-chart .indicator-menu {
+  max-height: min(38vh, 320px);
+  overflow: auto;
+}
+.cx-chart .tradingview-attribution {
+  font-size: 9px;
+  padding: 3px;
+  color: var(--muted);
+}
+.cx-nodata {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 80%;
+  text-align: center;
+  z-index: 4;
+  overflow-wrap: anywhere;
+}
+.cx p,
+.cx pre {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.cx-ticket em {
+  font-size: 10px;
+  color: var(--positive);
+  font-style: normal;
+}
+.cx-ticket .cx-pad {
+  padding: 10px 14px;
+}
+.cx-ticket .cx-pad:last-child h3 {
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.cx-sides,
+.cx-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cx-sides {
+  background: var(--surface-2);
+  gap: 0;
+}
+.cx-sides button {
+  font-size: 12px;
+  padding: 9px 3px;
+}
+.cx label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 7px 0;
+}
+.cx-pair label {
+  margin: 0;
+}
+.cx input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--surface-2);
+  color: #e2e9f3;
+  font: 13px var(--mono);
+  padding: 7px 9px;
+  margin-top: 4px;
+}
+.cx input:focus {
+  outline-offset: 0;
+}
+.cx .cx-action {
+  padding: 9px 14px;
+  background: #6da5f7;
+  color: #071525;
+  font-size: 12px;
+  font-weight: 620;
+  margin: 6px 0;
+}
+.cx-ticket .cx-action {
+  width: 100%;
+}
+.cx .buy,
+.cx .sell {
+  background: var(--positive);
+  color: #081c1a;
+}
+.cx .sell {
+  background: var(--negative);
+}
+.cx :is(.buy, .sell, .cx-action):hover:enabled {
+  color: #071525;
+  background: #b4d5ff;
+}
+.cx-tabs {
+  display: flex;
+  gap: 12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.cx-tabs button,
+.cx-tabs a {
+  font-size: 11px;
+  padding: 9px 5px;
+}
+.cx-tabs [aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--accent);
+  color: white;
+}
+.cx :is(.cx-ledger, .cx-grid) table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font: 12px var(--mono);
+}
+.cx :is(.cx-ledger, .cx-grid) :is(th, td) {
+  color: #d4dfed;
+  padding: 9px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.cx :is(.cx-ledger, .cx-grid) th {
+  font:
+    11px 'Inter Variable',
+    sans-serif;
+  color: var(--muted);
+}
+.cx-ledger p {
+  text-align: center;
+  padding: 8px;
+}
+.cx-account {
+  gap: 18px;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.cx-account strong {
+  display: block;
+}
+.cx .cx-stop {
+  background: var(--surface-2);
+  color: var(--negative);
+  padding: 10px 26px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.cx footer {
+  padding: 5px 16px;
+  justify-content: space-between;
+  font-size: 10px;
+}
+.cx-page {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 24px;
+}
+.cx-page h1 {
+  font-weight: 540;
+  font-size: 22px;
+  margin: 0 0 15px;
+}
+.cx-page h1 small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 14px;
+}
+.cx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.cx-grid article {
+  background: var(--surface);
+  padding: 22px;
+  overflow: auto;
+}
+.cx-grid .wide {
+  grid-column: 1/-1;
+}
+.cx-grid h3 {
+  font-size: 12px;
+}
+.cx-grid .cx-pad {
+  padding: 0;
+  border: 0;
+}
+.cx-grid .cx-row,
+.cx-event,
+.cx-grid details {
+  font-size: 13px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cx-grid details summary {
+  cursor: pointer;
+}
+.cx-grid code {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.cx-grid form {
+  display: flex;
+  align-items: end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.cx-heat {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.cx .cx-heat button {
+  text-align: left;
+  background: var(--surface-2);
+  padding: 15px;
+}
+.cx-heat b {
+  float: right;
+}
+.cx-heat strong,
+.cx-value {
+  display: block;
+  font-weight: 530;
+  font-size: 24px;
+  color: #e5eef9;
+  margin-top: 5px;
+}
+.cx .cx-search {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  width: min(420px, 90vw);
+  padding: 15px;
+}
+.cx-search::backdrop {
+  background: #04080ec9;
+}
+.cx-search input {
+  margin: 0 0 10px;
+  padding: 12px;
+}
+.cx-search button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+}
+@container (max-width:720px) {
+  .cx-chart .chart-time-zone,
+  .cx-chart .scale-menu-anchor,
+  .cx-chart .toolbar-divider {
+    display: none;
+  }
+}
+@container (max-width:525px) {
+  .cx-chart .chart-commandbar > .command-button,
+  .cx-chart .cx-range-anchor {
+    display: none;
+  }
+  .cx-chart .chart-commandbar {
+    padding: 0 4px;
+    gap: 0;
+  }
+  .cx-chart .chart-commandbar button {
+    padding: 4px;
+  }
+}
+@media (max-width: 1150px) {
+  .cx-head time {
+    display: none;
+  }
+  .cx .cx-head {
+    gap: 4px;
+  }
+  .cx-strip em {
+    display: block;
+    margin-left: 0;
+  }
+}
+@media (max-width: 999px) {
+  .cx {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .cx .cx-head {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+  .cx-head strong {
+    margin-right: auto;
+  }
+  .cx-head nav {
+    order: 5;
+    height: 40px;
+    width: 100%;
+    overflow: auto;
+  }
+  .cx-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cx-strip > div,
+  .cx .cx-strip > button {
+    padding: 7px;
+  }
+  .cx-mobile {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+  }
+  .cx-chart,
+  .cx-ledger {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .cx-chart {
+    height: 450px;
+  }
+  .cx-account,
+  .cx-replay {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cx-page {
+    padding: 12px;
+  }
+  .cx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-grid article {
+    padding: 14px;
+  }
+  .cx .cx-heat {
+    grid-template-columns: 1fr;
+  }
+  .cx footer {
+    gap: 20px;
+  }
+}
+@media (max-width: 580px) {
+  .cx-mobile {
+    display: flex;
+    flex-direction: column;
+  }
+  .cx-chart {
+    height: 390px;
+  }
+  .cx-grid form {
+    display: block;
+  }
+  .cx-strip strong {
+    font-size: 13px;
+  }
+  .cx .cx-head strong {
+    font-size: 16px;
+  }
+  .cx-head > button:last-child {
+    display: none;
+  }
+  .cx-replay {
+    padding: 4px;
+  }
+  .cx-price {
+    padding: 7px;
+  }
+  .cx-price strong {
+    font-size: 20px;
+  }
+  .cx-price > span {
+    font-size: 10px;
+  }
+  .cx-head nav button {
+    white-space: nowrap;
+  }
+  .cx .cx-account span {
+    min-width: 28%;
+  }
+}
+
+.cx-host {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.cx-chart .chart-indicator-legend {
+  top: 6px;
+  left: 8px;
+  background: #10161ebe;
+  padding: 3px;
+  pointer-events: none;
+}
+.cx-chart .tradingview-attribution {
+  right: 95px;
+  bottom: 29px;
+}
+.cx-chart .chart-stage .drawing-toolbar button {
+  height: 26px;
+}
+.cx .cx-watch > button {
+  grid-template-columns: 35px minmax(0, 1fr) 80px;
+}
+.cx-chart .chart-commandbar {
+  overflow: visible;
+}
+.cx-chart .chart-workbench {
+  min-width: 0;
+}
+.cx-chart .indicator-menu {
+  left: auto;
+  right: -40px;
+}
+@container (max-width:525px) {
+  .cx-chart .indicator-menu {
+    right: -65px;
+    width: 260px;
+  }
+}
+
+.cx-archive {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+}
+.cx-archive select {
+  display: block;
+  padding: 7px;
+  margin: 4px 0 0;
+  color: #dbe6f2;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  max-width: min(74vw, 385px);
+}
+.cx-archive button {
+  color: var(--accent);
+  margin-bottom: 7px;
+  background: var(--surface-2);
+}
+.cx-level {
+  position: relative;
+  font: 12px var(--mono);
+}
+.cx-level i {
+  position: absolute;
+  right: 0;
+  height: 95%;
+  background: currentColor;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.cx .cx-watch > button {
+  padding-block: 7px;
+}
+.cx-watch > .cx-row {
+  padding: 8px 12px;
+}
+.cx-watch .cx-pad {
+  padding: 9px 12px;
+}
+.cx-watch h3 {
+  margin-bottom: 4px;
+}
+.cx-watch .cx-level {
+  padding-block: 2px;
+}
+.cx-watch .cx-link {
+  padding: 3px 0;
+}
+.cx-watch .cx-bar {
+  margin: 7px 0 2px;
+}

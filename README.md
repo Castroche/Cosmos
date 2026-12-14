@@ -1,5 +1,7 @@
 # COSMOS Quant
 
+新版默认首页已切换到 COSMOS 2.0 终端。[使用说明、隔离回放、数据格式与验收](docs/COSMOS_2_TERMINAL.md) 包含七个工作区的入口。原有自动化工作台保留在 `/?section=intelligence`。
+
 本项目采用 [MIT 许可证](LICENSE)。
 
 COSMOS 是面向 OKX BTC/ETH/SOL USDT 永续的事件驱动交易智能系统。生产热路径只有 Trading Intelligence v2：

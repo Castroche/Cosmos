@@ -1,0 +1,22 @@
+services:
+  terminal:
+    build: .
+    ports:
+      - "127.0.0.1:18080:8000"
+    environment:
+      COSMOS_DATA_DIR: /var/lib/cosmos
+      COSMOS_AUTOMATION_START_PAUSED: "true"
+      COSMOS_CORS_ORIGINS: http://127.0.0.1:18080
+      PYTHON_KEYRING_BACKEND: keyring.backends.null.Keyring
+    volumes:
+      - research:/var/lib/cosmos
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+volumes:
+  research:

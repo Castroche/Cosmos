@@ -90,16 +90,16 @@ const INDICATOR_LABELS: Array<{ key: IndicatorKey; label: string; detail: string
 ]
 
 const SCALE_MODES: Array<{ key: ScaleMode; label: string; mode: PriceScaleMode }> = [
-  { key: 'normal', label: '普通坐标', mode: PriceScaleMode.Normal },
-  { key: 'log', label: '对数坐标', mode: PriceScaleMode.Logarithmic },
-  { key: 'percent', label: '百分比', mode: PriceScaleMode.Percentage },
+  { key: 'normal', label: 'Linear', mode: PriceScaleMode.Normal },
+  { key: 'log', label: 'Log', mode: PriceScaleMode.Logarithmic },
+  { key: 'percent', label: 'Percent', mode: PriceScaleMode.Percentage },
 ]
 
 const VISIBLE_BAR_OPTIONS: Array<{ value: VisibleBars; label: string }> = [
-  { value: 50, label: '最近 50 根' },
-  { value: 100, label: '最近 100 根' },
-  { value: 200, label: '最近 200 根' },
-  { value: 'all', label: '全部数据' },
+  { value: 50, label: '50 bars' },
+  { value: 100, label: '100 bars' },
+  { value: 200, label: '200 bars' },
+  { value: 'all', label: 'All bars' },
 ]
 
 const TOOL_LABELS: Array<{ key: DrawingTool; label: string }> = [
@@ -232,7 +232,7 @@ function macd(values: number[]) {
 }
 
 function formatPrice(value: number) {
-  return new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 8 }).format(value)
+  return new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(value) >= 100 ? 2 : 8 }).format(value)
 }
 
 function formatVolume(value: number) {
@@ -292,7 +292,7 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
   const [rangeMenu, setRangeMenu] = useState(false)
   const [scaleMenu, setScaleMenu] = useState(false)
   const [indicators, setIndicators] = useState(DEFAULT_INDICATORS)
-  const [visibleBars, setVisibleBars] = useState<VisibleBars>('all')
+  const [visibleBars, setVisibleBars] = useState<VisibleBars>(100)
   const [scaleMode, setScaleMode] = useState<ScaleMode>('normal')
   const [chartTimeZone, setChartTimeZone] = useState<ChartTimeZone>(readChartTimeZone)
   const drawingScope = drawingStorageKey(symbol, timeframe)
@@ -317,7 +317,7 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
   const indicatorSignature = Object.entries(indicators).filter(([, enabled]) => enabled).map(([key]) => key).join('|')
   const primaryTimeframes = timeframes.filter(value => PRIMARY_CHART_TIMEFRAMES.includes(value as typeof PRIMARY_CHART_TIMEFRAMES[number]))
   const extraTimeframes = timeframes.filter(value => !PRIMARY_CHART_TIMEFRAMES.includes(value as typeof PRIMARY_CHART_TIMEFRAMES[number]))
-  const scaleLabel = SCALE_MODES.find(item => item.key === scaleMode)?.label ?? '普通坐标'
+  const scaleLabel = SCALE_MODES.find(item => item.key === scaleMode)?.label ?? 'Linear'
   const indicatorValues = useMemo(() => {
     const closes = uniqueCandles(candles).map(([, candle]) => Number(candle.close))
     return {
@@ -350,11 +350,11 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
         fontSize: 12,
         panes: { separatorColor: divider, separatorHoverColor: '#65516f', enableResize: true },
       },
-      grid: { vertLines: { color: '#292332' }, horzLines: { color: '#292332' } },
+      grid: { vertLines: { color: divider }, horzLines: { color: divider } },
       crosshair: {
         mode: CrosshairMode.Magnet,
-        vertLine: { color: muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: '#4c3453' },
-        horzLine: { color: muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: '#4c3453' },
+        vertLine: { color: muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: divider },
+        horzLine: { color: muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: divider },
       },
       rightPriceScale: { borderColor: divider, scaleMargins: { top: 0.08, bottom: 0.18 } },
       timeScale: {
@@ -372,7 +372,7 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
     chartRef.current = chart
     const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#19b394', downColor: '#ef5b68', borderVisible: false,
-      wickUpColor: '#43c7ad', wickDownColor: '#ef7680', priceLineColor: '#e8a94b', priceLineWidth: 1,
+      wickUpColor: '#43c7ad', wickDownColor: '#ef7680', priceLineColor: '#36c6a4', priceLineWidth: 1,
     })
     candleSeriesRef.current = candleSeries
 
@@ -430,8 +430,8 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
     const sizePanes = () => {
       const panes = chart.panes()
       const secondaryCount = Math.max(panes.length - 1, 0)
-      const secondaryHeight = Math.max(82, Math.min(108, Math.floor(container.clientHeight * .16)))
-      const primaryHeight = Math.max(320, container.clientHeight - secondaryHeight * secondaryCount)
+      const secondaryHeight = Math.max(48, Math.min(108, Math.floor(container.clientHeight * .16)))
+      const primaryHeight = Math.max(100, container.clientHeight - secondaryHeight * secondaryCount)
       panes.forEach((pane, index) => pane.setHeight(index === 0 ? primaryHeight : secondaryHeight))
     }
     sizePanes()
@@ -520,7 +520,8 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
       color: Number(candle.close) >= Number(candle.open) ? '#1d6e61aa' : '#853944aa',
     })))
     previousCandlesRef.current = candles
-    if (initialFitRef.current || scopeChanged) {
+    if (!rows.length) initialFitRef.current = true
+    if (rows.length && (initialFitRef.current || scopeChanged)) {
       if (visibleBars === 'all') {
         chart.timeScale().fitContent()
       } else {
@@ -712,16 +713,16 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
         <span className="toolbar-divider" />
         <div className="command-menu-anchor">
           <button type="button" className="command-button" onClick={() => { setIndicatorMenu(value => !value); setTimeframeMenu(false); setRangeMenu(false); setScaleMenu(false) }} aria-expanded={indicatorMenu}>
-            <SquareFunction aria-hidden="true" /> 指标 <small>{Object.values(indicators).filter(Boolean).length}</small>
+            <SquareFunction aria-hidden="true" /> Indicators <small>{Object.values(indicators).filter(Boolean).length}</small>
           </button>
           {indicatorMenu && <div className="indicator-menu">
             <header><div><strong>技术指标</strong><span>叠加到当前图表</span></div><button type="button" aria-label="关闭指标面板" onClick={() => setIndicatorMenu(false)}><X aria-hidden="true" /></button></header>
             {INDICATOR_LABELS.map(item => <label key={item.key}><span><strong>{item.label}</strong><small>{item.detail}</small></span><input type="checkbox" checked={indicators[item.key]} onChange={() => setIndicators(current => ({ ...current, [item.key]: !current[item.key] }))} /></label>)}
           </div>}
         </div>
-        <button type="button" className="command-button" onClick={() => chartRef.current?.timeScale().fitContent()}><ScanLine aria-hidden="true" />自动缩放</button>
-        <div className="command-menu-anchor">
-          <button type="button" className="command-button" aria-expanded={rangeMenu} onClick={() => { setRangeMenu(value => !value); setIndicatorMenu(false); setTimeframeMenu(false); setScaleMenu(false) }}><CalendarRange aria-hidden="true" />{visibleBars === 'all' ? '全部' : `${visibleBars} 根`}<ChevronDown aria-hidden="true" /></button>
+        <button type="button" className="command-button" onClick={() => chartRef.current?.timeScale().fitContent()}><ScanLine aria-hidden="true" />Fit</button>
+        <div className="command-menu-anchor cx-range-anchor">
+          <button type="button" className="command-button" aria-expanded={rangeMenu} onClick={() => { setRangeMenu(value => !value); setIndicatorMenu(false); setTimeframeMenu(false); setScaleMenu(false) }}><CalendarRange aria-hidden="true" />{visibleBars === 'all' ? 'All' : `${visibleBars} bars`}<ChevronDown aria-hidden="true" /></button>
           {rangeMenu && <div className="compact-command-menu range-menu" role="menu" aria-label="图表可见范围">{VISIBLE_BAR_OPTIONS.map(option => <button type="button" role="menuitem" key={String(option.value)} className={visibleBars === option.value ? 'active' : ''} onClick={() => focusVisibleBars(option.value)}>{option.label}</button>)}</div>}
         </div>
         <div className="command-menu-anchor scale-menu-anchor">
@@ -735,7 +736,7 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
           title={`当前图表时区：${chartTimeZoneLabel(chartTimeZone)}`}
           onClick={() => setChartTimeZone(current => current === 'local' ? 'utc' : 'local')}
         >
-          <Clock3 aria-hidden="true" />{chartTimeZone === 'local' ? localUtcOffsetLabel() : 'UTC'}<small>{chartTimeZone === 'local' ? '本地' : '标准'}</small>
+          <Clock3 aria-hidden="true" />{chartTimeZone === 'local' ? localUtcOffsetLabel() : 'UTC'}<small>{chartTimeZone === 'local' ? 'Local' : 'UTC'}</small>
         </button>
         <div className="ohlc-strip">
           {selected && <><span className="ohlc-time">{formatChartDateTime(selected.time, chartTimeZone)}</span><span>开 <b>{formatPrice(selected.open)}</b></span><span>高 <b>{formatPrice(selected.high)}</b></span><span>低 <b>{formatPrice(selected.low)}</b></span><span>收 <b className={selected.close >= selected.open ? 'positive' : 'negative'}>{formatPrice(selected.close)}</b></span><span>量 <b>{formatVolume(selected.volume)}</b></span><span>涨跌 <b className={selected.close >= selected.open ? 'positive' : 'negative'}>{selected.open ? `${((selected.close / selected.open - 1) * 100).toFixed(2)}%` : '—'}</b></span></>}
@@ -757,8 +758,8 @@ function ProfessionalChart({ candles, plan, entryOrder, exchange, symbol, timefr
           <div ref={containerRef} className="professional-chart" />
           <svg className={`drawing-overlay ${tool !== 'cursor' ? 'is-drawing' : ''}`} onPointerDown={placeDrawing} aria-label="图表绘图层">{drawingNodes}</svg>
           {pending?.scope === drawingScope && <div className="drawing-hint">选择第二个点 · Esc 取消</div>}
-          {busy && <div className="chart-loading" role="status"><LoaderCircle aria-hidden="true" /><span>正在加载周期行情</span></div>}
-          <a className="tradingview-attribution" href="https://www.tradingview.com/" target="_blank" rel="noreferrer">图表技术由 TradingView 提供</a>
+          {busy && <div className="chart-loading" role="status"><LoaderCircle aria-hidden="true" /><span>Loading market data…</span></div>}
+          <a className="tradingview-attribution" href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a>
         </div>
       </div>
     </div>

@@ -893,6 +893,8 @@ export type DashboardData = {
     spread_bps: string
     funding_rate?: string | null
     funding_time?: string | null
+    open_interest_value?: string | null
+    open_interest?: string | null
     funding_interval?: string | null
   }
   candles: Candle[]

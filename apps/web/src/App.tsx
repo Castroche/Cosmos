@@ -9,6 +9,7 @@ import TradingIntelligenceWorkspace from './TradingIntelligenceWorkspace'
 import { CHART_TIMEFRAMES } from './timeframes'
 import type { ConfigurationView, DashboardData, MarketStreamEvent } from './types'
 
+const Terminal = lazy(() => import('./Terminal'))
 const AISettingsWorkspace = lazy(() => import('./AISettingsWorkspace'))
 const AuditWorkspace = lazy(() => import('./AuditWorkspace'))
 const ResearchAgentWorkspace = lazy(() => import('./ResearchAgentWorkspace'))
@@ -68,6 +69,7 @@ function AppNavigation({
   return <nav className={`primary-navigation ${collapsed ? 'collapsed' : ''}`} aria-label="主导航">
     <button className="navigation-brand" onClick={() => onNavigate('intelligence')}><span>CQ</span><strong>COSMOS</strong><small>QUANT OPS</small></button>
     <div className="navigation-groups">
+      <button onClick={() => window.location.assign('/')}><LayoutDashboard /><span>COSMOS 2.0</span></button>
       <section><label>交易</label>{item('intelligence', '交易工作台', <LayoutDashboard />)}{item('portfolio', '持仓与订单', <ListOrdered />)}{item('risk', '风险控制', <ShieldCheck />)}</section>
       <section><label>智能系统</label>{item('researchAgent', '离线研究', <FlaskConical />)}</section>
       <section><label>策略</label>{item('library', '策略库', <BookOpen />)}{item('editor', '策略编辑器', <SlidersHorizontal />)}</section>
@@ -605,6 +607,6 @@ function TradingApp() {
 
 export default function App() {
   return <Suspense fallback={<div className="boot" role="status">正在加载工作区…</div>}>
-    <TradingApp />
+    {new URLSearchParams(window.location.search).has('section') ? <TradingApp /> : <Terminal />}
   </Suspense>
 }

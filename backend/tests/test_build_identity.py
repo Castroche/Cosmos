@@ -30,3 +30,16 @@ def test_unicode_git_paths_and_significant_spaces(tmp_path):
     after = capture_runtime_build_identity(tmp_path)
     assert before.source_tree_hash != after.source_tree_hash
     assert after.working_tree_dirty
+
+
+def test_packaged_preview_cannot_issue_certificate(tmp_path, monkeypatch):
+    monkeypatch.setenv("COSMOS_PACKAGED_PREVIEW", "1")
+    monkeypatch.delenv("COSMOS_GIT_COMMIT_SHA", raising=False)
+    source = tmp_path / "backend" / "cosmos_quant" / "api.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("original")
+    identity = capture_runtime_build_identity(tmp_path)
+    assert not identity.formal_certificate_eligible
+    assert identity.git_commit_sha == "0" * 40
+    source.write_text("changed")
+    assert capture_runtime_build_identity(tmp_path).source_tree_hash != identity.source_tree_hash

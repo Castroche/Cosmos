@@ -62,6 +62,23 @@ def capture_runtime_build_identity(workspace: Path | None = None) -> RuntimeBuil
 
     root = (workspace or Path(__file__).resolve().parents[2]).resolve()
     injected = os.getenv("COSMOS_GIT_COMMIT_SHA", "").strip().lower()
+    if os.getenv("COSMOS_PACKAGED_PREVIEW") == "1" and not (root / ".git").exists():
+        # A container without Git cannot prove a clean checkout. Always disallow
+        # certification, even when a revision was explicitly provided at build time.
+        files = [
+            path.relative_to(root).as_posix()
+            for folder in ("backend/cosmos_quant", "apps/web/dist")
+            for path in (root / folder).rglob("*")
+            if path.is_file() and "__pycache__" not in path.parts
+        ]
+        if not files:
+            raise RuntimeError("Empty COSMOS preview image")
+        return RuntimeBuildIdentity(
+            git_commit_sha=injected or "0" * 40,
+            source_tree_hash=_source_tree_hash(root, ["pyproject.toml", *files]),
+            working_tree_dirty=True,
+            captured_at=datetime.now(UTC),
+        )
     try:
         repository_sha = _git(root, "rev-parse", "HEAD").strip().lower()
         tracked = _git(root, "ls-files", "-z").split("\0")

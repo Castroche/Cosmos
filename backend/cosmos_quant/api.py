@@ -28,6 +28,7 @@ from . import (
     routes_review,
     routes_settings,
     routes_strategy_library,
+    routes_terminal,
 )
 from .application_services import ApplicationServices
 from .http_middleware import InstanceCORSMiddleware
@@ -65,6 +66,7 @@ def create_app(settings: Settings | None = None, *, services=None) -> FastAPI:
     routes_research_admissions.register(app)
     routes_commissioning.register(app)
     routes_market.register(app)
+    routes_terminal.register(app)
     routes_strategy_library.register(app)
     routes_research_jobs.register(app)
     routes_relative_value.register(app)

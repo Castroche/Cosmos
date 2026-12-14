@@ -78,6 +78,13 @@ def test_ccxt_microstructure_normalizes_contract_depth_and_trade_flow():
     assert result["order_book_imbalance"] > 0
     assert result["trade_flow_imbalance"] == Decimal("0.6666666666666666666666666667")
     assert result["open_interest"] == Decimal("5000")
+    book = adapter.cached_depth("BTC/USDT")
+    assert book["bids"] == [("100", "1.00"), ("99", "0.50")]
+    assert book["asks"][0] == ("101", "0.20")
+    assert adapter.cached_depth("SOL/USDT") is None
+    assert "bids" not in result
+    book["observed_at"] -= timedelta(seconds=61)
+    assert adapter.cached_depth("BTC/USDT") is None
 
 
 def test_ccxt_microstructure_adds_bounded_open_interest_changes_for_okx():

@@ -13,7 +13,7 @@
     "service:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\cosmos-service.ps1 status",
     "service:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\cosmos-service.ps1 stop",
     "build": "npm --workspace @cosmos/web run build",
-    "test": ".venv\\Scripts\\python.exe -m pytest backend/tests && npm --workspace @cosmos/web run typecheck",
+    "test": ".venv\\Scripts\\python.exe -m pytest backend/tests && npm --workspace @cosmos/web run typecheck && npm --workspace @cosmos/web test",
     "lint": ".venv\\Scripts\\python.exe -m ruff check backend && npm --workspace @cosmos/web run lint"
   },
   "devDependencies": {

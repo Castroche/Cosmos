@@ -56,7 +56,7 @@ export class ApiError extends Error {
   }
 }
 
-async function api<T>(path: string, init?: RequestInit, timeout = 15_000): Promise<T> {
+export async function api<T>(path: string, init?: RequestInit, timeout = 15_000): Promise<T> {
   const signal = init?.signal
     ? AbortSignal.any([init.signal, AbortSignal.timeout(timeout)])
     : AbortSignal.timeout(timeout)

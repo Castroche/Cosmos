@@ -409,6 +409,13 @@ class CcxtExchangeAdapter(ExchangeAdapter):
         self._funding_cache = cache
         return result
 
+    def cached_depth(self, symbol: str) -> dict | None:
+        """Expose recent public levels without changing the strategy evidence payload."""
+        book = getattr(self, "_terminal_depth", {}).get(symbol)
+        if not book or datetime.now(UTC) - book["observed_at"] > timedelta(seconds=60):
+            return None
+        return book
+
     async def market_microstructure(self, symbol: str) -> dict | None:
         """Fetch bounded public microstructure evidence with short-lived coalescing."""
 
@@ -512,6 +519,21 @@ class CcxtExchangeAdapter(ExchangeAdapter):
                 ),
                 Decimal("0"),
             )
+            # The terminal reuses the existing bounded public book request.
+            if bids and asks:
+                levels = {
+                    side: [
+                        (str(row[0]), str(Decimal(str(row[1])) * contract_size))
+                        for row in rows[:5] if len(row) >= 2
+                    ]
+                    for side, rows in (("bids", bids), ("asks", asks))
+                }
+                books = getattr(self, "_terminal_depth", {})
+                books[self._canonical_symbol(client_symbol)] = {
+                    "observed_at": output["observed_at"],
+                    **levels,
+                }
+                self._terminal_depth = books
             total_depth = bid_depth + ask_depth
             output.update(
                 {

@@ -68,17 +68,15 @@ repair call, reward/risk approval gate, or strategy-scale approval gate.
 
 Demo/Shadow Quant is explicitly advisory. PortfolioTrader receives position and
 operational state but not equity, cash, available margin, quantity, or leverage;
-affordability cannot be used as an LLM veto. `NO_TRADE` requires an enumerated hard
-blocker. In Demo/Shadow, healthy and operationally certain flat portfolios must
-receive a concrete LONG or SHORT plan, including in range/transition regimes.
-The LLM entry zone is converted directly into the sole `PRICE_IN_ZONE` execution
-trigger; its lifetime is always the TradePlan lifetime. Reward/risk is recorded
-as evidence but does not approve or reject the setup.
+affordability cannot be used as an LLM veto. Healthy data never obliges a trade. `NO_TRADE` can
+record a lack of opportunity without a hard blocker. Both `WAIT` and `NO_TRADE`
+need a bounded future price wake with action `RECALL_LLM`. A new setup that still
+requires confirmation should wait. A valid MARKET or LIMIT plan is submitted
+after deterministic risk checks. The entry zone is descriptive and the explicit
+reference or limit price governs execution. The terminal's research factors and
+sample replay cannot trigger orders.
 
-An entry wake is durably claimed and the plan is moved to `TRIGGERED` before any
-exchange side effect. Risk allocation is then computed from equity, stop distance,
-liquidity, correlation, exposure, daily drawdown, and authorization limits. The
-execution adapter reuses commissioned OKX native TP/SL, idempotent client IDs,
+The execution adapter reuses commissioned OKX native TP/SL, idempotent client IDs,
 partial-fill handling, private streams, and REST reconciliation. Any failure after
 the durable execution claim writes an uncertainty event and halts new risk.
 
@@ -94,16 +92,11 @@ before a fresh event-driven decision. `NO_TRADE` cannot retain a Thesis.
 
 ## HumanLiveGrant
 
-Saving Live credentials does not authorize an order. `HumanLiveGrant` is bound to
-OKX, symbols, per-trade/portfolio risk, leverage, daily drawdown, open-position
-count, configuration fingerprint, two explicit confirmations, and expiry. It is
-valid for 24 hours by default and at most seven days, and can be revoked at once.
-
-Issuance requires Live credentials, commissioned native protection and position
-management, healthy reconciliation, and no unknown/uncertain/unprotected order or
-position. If a valid grant is absent, a Live request routes to OKX Demo when Demo
-credentials exist, otherwise to Shadow. The Live adapter is never constructed for
-the fallback route.
+Live issuance and execution are disabled pending Live reconciliation and
+position management. The execution service rejects Live requests with HTTP 409.
+Existing credentials, historical grants and successful Demo commissioning do
+not enable Live execution. Use the explicit Shadow or OKX Demo workflows for
+testing. Sample replay is isolated from both.
 
 ## Quant Intelligence v1
 
