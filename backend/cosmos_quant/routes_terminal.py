@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import terminal_archive, terminal_macro, terminal_reports
 from . import terminal_research as research
 from .dependencies import ServiceDependency
+from .terminal_strategy_lab import Strategy
 
 Step = Annotated[int, Query(ge=0, le=200)]
 Interval = Literal["1m", "5m", "15m", "1h", "4h", "1d"]
@@ -106,6 +107,7 @@ def register(app):
         coin: research.Coin,
         *,
         services: ServiceDependency,
+        strategy: Strategy = "momentum",
         lookback: Annotated[int, Query(ge=2, le=48)] = 12,
         fee: Annotated[float, Query(ge=0, le=100, allow_inf_nan=False)] = 5,
         slip: Annotated[float, Query(ge=0, le=100, allow_inf_nan=False)] = 2,
@@ -137,5 +139,5 @@ def register(app):
             "replay": replay,
             "source": source,
             "snapshot": snapshot,
-            **research.evaluate(bars, lookback, fee, slip),
+            **research.evaluate(bars, lookback, fee, slip, strategy),
         }

@@ -14,6 +14,7 @@ from typing import Literal
 import numpy as np
 
 from .domain import Candle
+from .terminal_strategy_lab import Strategy, signals, trade_metrics
 from .timeframes import (
     candle_close_time,
     resample_closed_candles,
@@ -181,16 +182,22 @@ def correlations(book: dict[str, list[Candle]]) -> dict:
     return result
 
 
-def evaluate(bars: list[Candle], lookback: int, fee: float, slip: float) -> dict:
+def evaluate(
+    bars: list[Candle], lookback: int, fee: float, slip: float,
+    strategy: Strategy = "momentum",
+) -> dict:
     """Signal at t-1 close, execution at t open. Independent flat-start periods."""
     opens = np.array([float(b.open) for b in bars])
     closes = np.array([float(b.close) for b in bars])
     split = int(len(bars) * 0.7)
+    if not 2 <= lookback <= 48 or len(bars) < 120:
+        raise ValueError("Requires 120 bars and a lookback between 2 and 48")
+    if not all(math.isfinite(x) and x >= 0 for x in (fee, slip)):
+        raise ValueError("Costs must be finite and nonnegative")
 
     def period(start: int, end: int, multiplier: int, window: int = lookback) -> dict:
-        positions = np.sign(
-            closes[start - 1 : end - 1] - closes[start - 1 - window : end - 1 - window]
-        )
+        # Signal inputs stop at the preceding close. Stress holds signals fixed.
+        positions = signals(closes, start, end, window, strategy, (fee + slip) / 10_000)
         turnover = np.abs(np.diff(positions, prepend=0.0))
         turnover[-1] += abs(positions[-1])
         exit_prices = np.append(opens[start + 1 : end], closes[end - 1])
@@ -207,6 +214,11 @@ def evaluate(bars: list[Candle], lookback: int, fee: float, slip: float) -> dict
             "curve": curve.tolist(),
             "start": bars[start].timestamp,
             "bars": len(positions),
+            **trade_metrics(
+                positions, curve, (fee + slip) * multiplier / 10_000,
+                [bar.timestamp for bar in bars[start:end]],
+                timeframe_delta("1h"),
+            ),
         }
 
     # Match the evaluation dates across candidates. Do not inspect the holdout
@@ -224,6 +236,9 @@ def evaluate(bars: list[Candle], lookback: int, fee: float, slip: float) -> dict
         "candidates": candidates,
         "dataset": fingerprint(bars),
         "lookback": lookback,
+        "strategy": strategy,
+        "strategy_version": "terminal-research-2.1-v1",
+        "execution_model": "hourly_rebalanced_exposure",
         "fee": fee,
         "slip": slip,
         "train": period(lookback + 1, split, 1),
