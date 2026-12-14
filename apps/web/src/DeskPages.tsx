@@ -289,6 +289,14 @@ type Period = {
   curve: number[]
   start: string
   bars: number
+  trade_count?: number
+  win_count?: number
+  loss_count?: number
+  win_rate?: number | null
+  profit_factor?: number | null
+  payoff_ratio?: number | null
+  expectancy?: number | null
+  exposure?: number
 }
 type Snapshot = { id: string; source: string; count: number; last_open: string }
 type Study = {
@@ -300,8 +308,16 @@ type Study = {
   test: Period
   stress: Period
   lookback: number
+  strategy?: string
   fee: number
   slip: number
+}
+const labStrategies = {
+  momentum: 'Baseline momentum',
+  filtered_momentum: 'Filtered momentum',
+  trend: 'Trend alignment',
+  mean_reversion: 'Mean reversion',
+  breakout: 'Range breakout',
 }
 function Lab() {
   const { coin, replay, sim, stats, board, toggle } = useDesk()
@@ -315,7 +331,7 @@ function Lab() {
       api<Snapshot[]>('/api/terminal/snapshots?coin=' + coin + '&replay=' + replay, { signal }),
   })
   const canStudy = Boolean(snapshot) || (available >= 120 && !board.isError)
-  const [inputs, setInputs] = useState({ lookback: '12', fee: '5', slip: '2' })
+  const [inputs, setInputs] = useState({ lookback: '12', fee: '5', slip: '2', strategy: 'momentum' })
   const [config, setConfig] = useState(inputs)
   const [previous, save] = useState<Study>()
   const study = useQuery({
@@ -351,7 +367,7 @@ function Lab() {
   return (
     <>
       <article className="wide">
-        <h3>Time-series momentum · 1H</h3>
+        <h3>Strategy research · 1H</h3>
         <div className="cx-archive">
           <label>
             Study data
@@ -399,6 +415,14 @@ function Lab() {
             if (JSON.stringify(config) === JSON.stringify(inputs)) void study.refetch()
           }}
         >
+          <label>
+            Strategy
+            <select value={inputs.strategy} onChange={(e) => setInputs({ ...inputs, strategy: e.target.value })}>
+              {Object.entries(labStrategies).map(([id, name]) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
+          </label>
           {(['lookback', 'fee', 'slip'] as const).map((k, i) => (
             <label key={k}>
               {['Lookback · bars', 'Fee · bp / side', 'Slippage · bp / side'][i]}
@@ -419,7 +443,8 @@ function Lab() {
         </form>
         <p>
           Signal at close · next open fill · 70 / 30 chronological split · 1× exposure · no funding. The stress
-          run doubles costs.
+          run doubles costs without changing signals. Rule-based research only; not AI replay.
+          Trade P&amp;L is attributed from the hourly equity curve. No strategy is automatically promoted.
         </p>
         {!replay && (
           <>
@@ -468,6 +493,24 @@ function Lab() {
                 <div className="cx-row">
                   Turnover <b>{fmt(period.turnover, 0)}×</b>
                 </div>
+                <div className="cx-row">
+                  Closed trades / wins <b>{period.trade_count ?? '—'} / {period.win_count ?? '—'}</b>
+                </div>
+                <div className="cx-row">
+                  Win rate <b>{period.win_rate == null ? '—' : pct(period.win_rate)}</b>
+                </div>
+                <div className="cx-row">
+                  Profit factor <b>{fmt(period.profit_factor ?? null, 2)}</b>
+                </div>
+                <div className="cx-row">
+                  Payoff ratio <b>{fmt(period.payoff_ratio ?? null, 2)}</b>
+                </div>
+                <div className="cx-row">
+                  Mean net return / trade <b>{period.expectancy == null ? '—' : pct(period.expectancy)}</b>
+                </div>
+                <div className="cx-row">
+                  Time exposed <b>{period.exposure == null ? '—' : pct(period.exposure)}</b>
+                </div>
               </article>
             )
           })}
@@ -475,7 +518,7 @@ function Lab() {
             <h3>Run comparison</h3>
             {[result, ...(previous && previous.dataset === result.dataset ? [previous] : [])].map((s, i) => (
               <div key={i} className="cx-row">
-                {i ? 'Prior' : 'Current'} · {s.lookback} bars · {s.fee + s.slip} bp <b>{pct(s.test.net)}</b>
+                {i ? 'Prior' : 'Current'} · {s.strategy ?? 'momentum'} · {s.lookback} bars · {s.fee + s.slip} bp <b>{pct(s.test.net)}</b>
               </div>
             ))}
             <p>Dataset SHA-256</p>
